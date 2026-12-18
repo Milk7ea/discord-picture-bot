@@ -129,16 +129,17 @@ async def on_message(message):
 @bot.tree.command(name="tag_add")
 @app_commands.describe(tag="追加するタグ")
 async def tag_add(interaction: discord.Interaction, tag: str):
+    await interaction.response.defer(ephemeral=True)  # まずすぐに応答する
     if interaction.user.id not in ADMIN_IDS:
-        return await interaction.response.send_message("権限なし", ephemeral=True)
+        return await interaction.followup.send("権限なし", ephemeral=True)
     conn = sqlite3.connect("images.db")
     c = conn.cursor()
     try:
         c.execute("INSERT INTO tags VALUES (?)", (tag,))
         conn.commit()
-        await interaction.response.send_message(f"「{tag}」を追加しました")
+        await interaction.followup.send(f"「{tag}」を追加しました", ephemeral=True)
     except:
-        await interaction.response.send_message("既に存在します")
+        await interaction.followup.send("既に存在します", ephemeral=True)
     finally:
         conn.close()
 
